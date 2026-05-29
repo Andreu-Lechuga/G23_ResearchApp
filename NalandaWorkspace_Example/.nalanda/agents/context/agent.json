@@ -1,0 +1,35 @@
+{
+  "name": "context",
+  "description": "Agente de actualización de archivos NALANDA.md",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "update_context",
+      "description": "Actualiza el archivo NALANDA.md de un paper",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "paper_id": {
+            "type": "string",
+            "description": "Identificador del paper"
+          }
+        },
+        "required": ["paper_id"]
+      }
+    },
+    {
+      "name": "generate_alerts",
+      "description": "Genera alertas automáticas para el investigador",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "paper_id": {
+            "type": "string",
+            "description": "Identificador del paper"
+          }
+        },
+        "required": ["paper_id"]
+      }
+    }
+  ]
+}

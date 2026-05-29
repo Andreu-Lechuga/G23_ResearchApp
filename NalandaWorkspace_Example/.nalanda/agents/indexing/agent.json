@@ -1,0 +1,35 @@
+{
+  "name": "indexing",
+  "description": "Agente de indexación de nuevas fuentes en la librería",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "extract_metadata",
+      "description": "Extrae metadatos de documentos PDF académicos",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Ruta al archivo PDF"
+          }
+        },
+        "required": ["file_path"]
+      }
+    },
+    {
+      "name": "generate_embeddings",
+      "description": "Genera embeddings semánticos para búsqueda",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Contenido a procesar"
+          }
+        },
+        "required": ["content"]
+      }
+    }
+  ]
+}

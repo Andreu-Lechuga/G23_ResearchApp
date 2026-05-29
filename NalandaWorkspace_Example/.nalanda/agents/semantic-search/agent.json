@@ -1,0 +1,39 @@
+{
+  "name": "semantic-search",
+  "description": "Agente de búsqueda semántica por similaridad",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "semantic_search",
+      "description": "Busca documentos por similaridad semántica",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Consulta de búsqueda"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Número máximo de resultados"
+          }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "find_related",
+      "description": "Encuentra documentos relacionados a uno dado",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "description": "ID del documento de referencia"
+          }
+        },
+        "required": ["document_id"]
+      }
+    }
+  ]
+}

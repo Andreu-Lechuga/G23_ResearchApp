@@ -1,0 +1,35 @@
+{
+  "name": "research-assistant",
+  "description": "Agente asistente de investigación en el chat",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "search_library",
+      "description": "Busca en la librería del investigador",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Consulta de búsqueda"
+          }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "suggest_sources",
+      "description": "Sugiere fuentes relevantes para el paper actual",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "paper_id": {
+            "type": "string",
+            "description": "Identificador del paper"
+          }
+        },
+        "required": ["paper_id"]
+      }
+    }
+  ]
+}

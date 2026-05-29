@@ -1,4 +1,4 @@
-r# NalandaWorkspace_Example
+# NalandaWorkspace_Example
 
 ## Filosofía Local-First
 
@@ -17,20 +17,17 @@ Esta estructura tiene dos propiedades que generan confianza en el investigador:
 ```
 /NalandaWorkspace_Example/
 │
-├── /library/                        ← fuentes del investigador
-├── /akm/                            ← conocimiento acumulado del investigador
-├── /papers/                         ← zona de trabajo por paper
-├── /exports/                        ← artefactos listos para distribución
-├── /templates/                      ← plantillas personalizables
-├── /config/                         ← configuración visible del investigador
-└── /.nalanda/                       ← infraestructura interna de la app (no tocar)
+├── /LIBRARY/                        ← la librería personal
+├── /AKM/                            ← conocimiento acumulado del investigador
+├── /PAPERS/                         ← zona de trabajo por paper
+└── /.nalanda/                       ← infraestructura interna de la app (no editar)
 ```
 
 ---
 
 ## Directorios Principales
 
-### `/library/` — La Librería Personal
+### `/LIBRARY/` — La Librería Personal
 
 Repositorio unificado de todas las fuentes del investigador. Su diseño responde a un principio único: **mínima fricción para ingestar, máxima capacidad para consultar**.
 
@@ -48,20 +45,22 @@ La librería no tiene carpetas manuales. El investigador no organiza — simplem
 
 - **`/datasets/`** — CSV, Excel, datos estructurados. Metadatos: formato, fuente, descripción.
 
-- **`library.db`** — Base de datos SQLite que almacena metadatos, embeddings semánticos e índice de búsqueda de todas las fuentes.
+- **`library.db`** — Base de datos SQLite que almacena metadatos e índice de búsqueda de todas las fuentes.
 
 ---
 
-### `/akm/` — Academic Knowledge Manager
+### `/AKM/` — Academic Knowledge Manager
 
 El banco de conocimiento personal del investigador a lo largo de toda su carrera. Aquí viven las **líneas de investigación** y las **hipótesis** — tanto activas como refutadas.
 
 #### Estructura:
 
 - **`/lines/`** — Directorio que contiene subdirectorios por cada línea de investigación.
-  - **`/slug-linea/`** — Cada línea tiene su propio directorio identificado por un slug.
-    - **`line.md`** — Pregunta orientadora + hilo narrativo de la línea.
-    - **`hypotheses.md`** — Hipótesis activas, refutadas, suspendidas asociadas a esta línea.
+  - **`/line-1/`** — Cada línea tiene su propio directorio.
+    - **`LINE.md`** — Pregunta orientadora + hilo narrativo de la línea.
+    - **`HYPOTHESES.md`** — Hipótesis activas, refutadas, suspendidas asociadas a esta línea.
+  - **`/line-2/`** — Segunda línea de investigación.
+  - **`/line-3/`** — Tercera línea de investigación.
 
 - **`akm.db`** — Base de datos SQLite que almacena el grafo de conocimiento, embeddings e índice semántico del AKM.
 
@@ -69,14 +68,14 @@ El banco de conocimiento personal del investigador a lo largo de toda su carrera
 
 ---
 
-### `/papers/` — Zona de Trabajo por Paper
+### `/PAPERS/` — Zona de Trabajo por Paper
 
 Cada paper en desarrollo tiene su propio directorio. Aquí es donde la investigación se materializa en un documento concreto.
 
 #### Estructura de un paper:
 
 ```
-/papers/slug-del-paper/
+/PAPERS/paper-1/
 ├── NALANDA.md              ← contexto vivo (generado automáticamente)
 ├── SOURCES.md              ← detalle profundo de fuentes asociadas
 ├── CONCEPTS.md             ← líneas e hipótesis vinculadas desde el AKM
@@ -85,7 +84,10 @@ Cada paper en desarrollo tiene su propio directorio. Aquí es donde la investiga
 │   ├── /sections/          ← secciones como archivos separados (opcional)
 │   └── references.bib
 ├── /assets/                ← figuras, tablas, imágenes
-├── /build/                 ← PDF compilado y artefactos de compilación
+├── /build/                 ← artefactos de compilación intermedios
+├── /exports/               ← artefactos listos para distribución
+│   ├── paper-v1.pdf
+│   └── paper-v1-arxiv.zip  ← LaTeX + assets empaquetados para submission
 └── /PRIVATE/               ← citas acotadas de contenido paywall (encriptado)
 ```
 
@@ -107,40 +109,6 @@ Cada paper en desarrollo tiene su propio directorio. Aquí es donde la investiga
 
 ---
 
-### `/exports/` — Artefactos Listos para Distribución
-
-Directorio donde se almacenan las versiones finales compiladas de los papers, listas para distribución o envío.
-
-```
-/exports/slug-del-paper/
-├── paper-v1.pdf
-└── paper-v1-arxiv.zip
-```
-
----
-
-### `/templates/` — Plantillas Personalizables
-
-Plantillas que el investigador puede personalizar para sus papers y documentos.
-
-- **`NALANDA.md.template`** — Plantilla base para el archivo de contexto (aunque se genera automáticamente, puede personalizarse).
-
-- **`/latex/`** — Plantillas LaTeX para diferentes tipos de publicaciones:
-  - `article-ieee.tex`
-  - `article-generic.tex`
-
----
-
-### `/config/` — Configuración Visible del Investigador
-
-Configuración global de Nalanda que el investigador puede editar.
-
-- **`nalanda.config.json`** — Modelo LLM activo, preferencias globales, configuración de la aplicación.
-
-- **`.keys`** — API keys para servicios externos (encriptado, debe excluirse de respaldos).
-
----
-
 ### `/.nalanda/` — Infraestructura Interna (No Tocar)
 
 Directorio oculto que contiene toda la infraestructura interna de la aplicación. **El investigador no debe modificar estos archivos manualmente.**
@@ -148,15 +116,25 @@ Directorio oculto que contiene toda la infraestructura interna de la aplicación
 #### Subdirectorios:
 
 - **`/agents/`** — Definiciones de agentes del orquestador. Cada agente tiene su propio subdirectorio:
-  - `/indexing/` — Agente de indexación de fuentes
-  - `/context/` — Agente de gestión de contexto
-  - `/research-assistant/` — Agente asistente de investigación
-  - `/semantic-search/` — Agente de búsqueda semántica
-  - `/openclaw/` — Capa 2, arquitectura preparada desde el MVP
+  - `/indexing/` — Agente de indexación de nuevas fuentes
+  - `/context/` — Agente de actualización de NALANDA.md
+  - `/research-assistant/` — Agente del chat con el investigador
+  - `/semantic-search/` — Agente de búsqueda por similaridad
+  - `/openclaw/` — Agente de Capa 2 — arquitectura preparada
 
   Cada subdirectorio contiene:
-  - `agent.json` — Definiciones de herramientas (formato OpenAI-compatible)
+  - `agent.json` — Tool definitions (formato OpenAI-compatible)
   - `prompt.md` — System prompt del agente
+
+- **`/templates/`** — Plantillas personalizables
+  - `NALANDA.md.template` — Estructura base del contexto vivo
+  - `/latex/` — Plantillas LaTeX por tipo de documento
+    - `article-ieee.tex`
+    - `article-generic.tex`
+
+- **`/config/`** — Configuración de la aplicación
+  - `nalanda.config.json` — Modelo LLM activo, preferencias globales
+  - `.keys` — API keys (encriptado — excluir de respaldos)
 
 - **`/mcp/`** — Servidores MCP (Model Context Protocol) si los hay.
 
@@ -179,15 +157,15 @@ Directorio oculto que contiene toda la infraestructura interna de la aplicación
 
 ### 1. Declarar Dirección Intelectual
 
-En el AKM (`/akm/`), el investigador crea una línea de investigación con su pregunta orientadora y formula las hipótesis que quiere explorar.
+En el AKM (`/AKM/`), el investigador crea una línea de investigación con su pregunta orientadora y formula las hipótesis que quiere explorar.
 
 ### 2. Construir la Librería
 
-Navega con el Chromium integrado y captura fuentes relevantes — PDFs, páginas web, código. Las fuentes entran a `/library/`, clasificadas automáticamente.
+Navega con el Chromium integrado y captura fuentes relevantes — PDFs, páginas web, código. Las fuentes entran a `/LIBRARY/`, clasificadas automáticamente.
 
 ### 3. Abrir un Paper
 
-Crea un nuevo paper en `/papers/slug-del-paper/`. El sistema genera:
+Crea un nuevo paper en `/PAPERS/paper-1/`. El sistema genera:
 - `NALANDA.md` vacío
 - `SOURCES.md`
 - `CONCEPTS.md`
