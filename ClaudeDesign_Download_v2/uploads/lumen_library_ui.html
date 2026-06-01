@@ -1,0 +1,794 @@
+
+<style>
+  :root {
+    --sidebar-w: 200px;
+    --topbar-h: 44px;
+    --accent: #1a6b8a;
+    --accent-light: #e6f4f9;
+    --lumen-blue: #2563a8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'SF Mono', 'Fira Code', monospace; }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 680px;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: 13px;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    height: var(--topbar-h);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    gap: 12px;
+    background: var(--color-background-secondary);
+    flex-shrink: 0;
+  }
+  .topbar-brand {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--color-text-primary);
+    letter-spacing: -0.3px;
+    margin-right: 4px;
+  }
+  .topbar-path {
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+    font-family: var(--font-mono);
+    flex: 1;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .topbar-btn {
+    padding: 5px 10px;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-primary);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-sans);
+    transition: background 0.15s;
+  }
+  .topbar-btn:hover { background: var(--color-background-secondary); }
+  .topbar-btn.primary {
+    background: var(--lumen-blue);
+    color: #fff;
+    border-color: transparent;
+  }
+  .topbar-btn.primary:hover { opacity: 0.9; }
+
+  /* TOGGLE SWITCH */
+  .view-toggle {
+    display: flex;
+    background: var(--color-background-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 2px;
+    gap: 2px;
+  }
+  .toggle-opt {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .toggle-opt.active {
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* === LUMEN VIEW === */
+  .lumen-view { display: flex; flex: 1; overflow: hidden; }
+
+  /* LEFT SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    border-right: 0.5px solid var(--color-border-tertiary);
+    display: flex;
+    flex-direction: column;
+    background: var(--color-background-secondary);
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 12px 14px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .sidebar-search {
+    padding: 0 10px 8px;
+  }
+  .sidebar-search input {
+    width: 100%;
+    padding: 5px 8px;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    font-size: 12px;
+    font-family: var(--font-sans);
+    outline: none;
+  }
+  .sidebar-section {
+    padding: 4px 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .sidebar-section-label {
+    padding: 4px 14px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .sidebar-item {
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    border-radius: 0;
+    transition: background 0.1s;
+    position: relative;
+  }
+  .sidebar-item:hover { background: var(--color-background-primary); }
+  .sidebar-item.active {
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    font-weight: 500;
+  }
+  .sidebar-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 4px; bottom: 4px;
+    width: 2px;
+    background: var(--lumen-blue);
+    border-radius: 0 2px 2px 0;
+  }
+  .sidebar-badge {
+    margin-left: auto;
+    font-size: 10px;
+    background: var(--color-background-tertiary);
+    color: var(--color-text-tertiary);
+    padding: 1px 6px;
+    border-radius: 10px;
+  }
+  .sidebar-badge.oa {
+    background: #e1f5ee;
+    color: #0f6e56;
+  }
+  .sidebar-badge.licensed {
+    background: #faeeda;
+    color: #854f0b;
+  }
+
+  /* TABS + CONTENT */
+  .content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .tabs-bar {
+    display: flex;
+    align-items: center;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 0 14px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-right: 0.5px solid var(--color-border-tertiary);
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+    background: var(--color-background-secondary);
+    transition: background 0.1s;
+    flex-shrink: 0;
+  }
+  .tab:hover { background: var(--color-background-primary); }
+  .tab.active {
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    border-bottom: 0.5px solid var(--color-background-primary);
+    position: relative;
+  }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -0.5px; left: 0; right: 0;
+    height: 1px;
+    background: var(--color-background-primary);
+  }
+  .tab-close {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    color: var(--color-text-tertiary);
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  .tab:hover .tab-close { opacity: 1; }
+  .tab-close:hover { background: var(--color-background-tertiary); }
+  .tab-add { padding: 0 12px; color: var(--color-text-tertiary); }
+  .tab-add:hover { color: var(--color-text-secondary); }
+
+  /* SOURCE LIST */
+  .source-list {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .source-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .source-item:hover { background: var(--color-background-secondary); }
+  .source-item.active { background: var(--accent-light); }
+  .source-icon {
+    width: 28px; height: 28px;
+    border-radius: var(--border-radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .source-icon.paper { background: #e6f1fb; color: #185fa5; }
+  .source-icon.web { background: #eaf3de; color: #3b6d11; }
+  .source-icon.note { background: #faeeda; color: #854f0b; }
+  .source-icon.code { background: #eeedfe; color: #534ab7; }
+  .source-icon.dataset { background: #fbeaf0; color: #993556; }
+  .source-meta { flex: 1; min-width: 0; }
+  .source-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    line-height: 1.3;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .source-sub {
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .source-tags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--color-background-tertiary);
+    color: var(--color-text-secondary);
+  }
+  .tag.oa { background: #e1f5ee; color: #0f6e56; font-weight: 500; }
+  .tag.restricted { background: #faece7; color: #993c1d; }
+  .tag.licensed { background: #faeeda; color: #854f0b; }
+  .source-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .dot-green { background: #1d9e75; }
+  .dot-amber { background: #ef9f27; }
+  .dot-gray { background: #888780; }
+
+  /* === FILES VIEW === */
+  .files-view { display: flex; flex: 1; overflow: hidden; }
+
+  .file-tree {
+    width: var(--sidebar-w);
+    border-right: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    overflow-y: auto;
+    flex-shrink: 0;
+    scrollbar-width: thin;
+  }
+  .tree-header {
+    padding: 10px 12px 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tree-header-actions { display: flex; gap: 4px; }
+  .tree-action {
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 4px;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .tree-action:hover { background: var(--color-background-primary); color: var(--color-text-secondary); }
+
+  .tree-item {
+    padding: 4px 8px 4px 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-family: var(--font-mono);
+    transition: background 0.1s;
+    border-radius: 0;
+  }
+  .tree-item:hover { background: var(--color-background-primary); }
+  .tree-item.active {
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+  }
+  .tree-item.folder { font-weight: 500; }
+  .tree-item.indent1 { padding-left: 24px; }
+  .tree-item.indent2 { padding-left: 36px; }
+  .tree-item .ti { font-size: 13px; flex-shrink: 0; }
+  .tree-item .ti-folder, .tree-item .ti-folder-open { color: #ef9f27; }
+  .tree-item .ti-file-text { color: #185fa5; }
+  .tree-item .ti-markdown { color: #534ab7; }
+  .tree-item .ti-file-code { color: #1d9e75; }
+  .tree-item .ti-file { color: #888780; }
+  .tree-item .ti-lock { color: #993c1d; font-size: 11px; }
+
+  /* FILE CONTENT */
+  .file-content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .file-content-body {
+    flex: 1;
+    padding: 20px 28px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--color-text-secondary);
+  }
+  .file-line-num {
+    display: inline-block;
+    width: 28px;
+    color: var(--color-text-tertiary);
+    user-select: none;
+    text-align: right;
+    margin-right: 16px;
+  }
+  .hl-key { color: #185fa5; }
+  .hl-val { color: #0f6e56; }
+  .hl-head { color: var(--color-text-primary); font-weight: 500; }
+  .hl-comment { color: var(--color-text-tertiary); font-style: italic; }
+  .hl-tag { color: #993556; }
+  .hl-active { color: #1d9e75; }
+  .hl-ref { color: #534ab7; }
+
+  /* STATUS BAR */
+  .statusbar {
+    height: 22px;
+    background: var(--lumen-blue);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .status-item {
+    font-size: 10px;
+    color: rgba(255,255,255,0.75);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .status-item .ti { font-size: 11px; }
+  .status-sep { color: rgba(255,255,255,0.3); }
+  .status-right { margin-left: auto; }
+
+  .hidden { display: none !important; }
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <span class="topbar-brand">LUMEN</span>
+    <span class="topbar-path">~/Documents/LumenWorkspace / library</span>
+    <div class="topbar-actions">
+      <div class="view-toggle">
+        <div class="toggle-opt active" id="tog-lumen" onclick="switchView('lumen')">
+          <i class="ti ti-layout-list" aria-hidden="true"></i> Library
+        </div>
+        <div class="toggle-opt" id="tog-files" onclick="switchView('files')">
+          <i class="ti ti-folder-open" aria-hidden="true"></i> Files
+        </div>
+      </div>
+      <button class="topbar-btn" id="browse-btn"><i class="ti ti-world" aria-hidden="true"></i> Browse & Capture</button>
+      <button class="topbar-btn primary"><i class="ti ti-plus" aria-hidden="true"></i> Add Source</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- ===== LUMEN LIBRARY VIEW ===== -->
+    <div class="lumen-view" id="view-lumen">
+      <div class="sidebar">
+        <div class="sidebar-header">My Library</div>
+        <div class="sidebar-search">
+          <input type="text" placeholder="Search sources..." />
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Browse</div>
+          <div class="sidebar-item active" onclick="setCategory(this,'all')"><i class="ti ti-stack" aria-hidden="true"></i> All sources <span class="sidebar-badge">10</span></div>
+          <div class="sidebar-item" onclick="setCategory(this,'papers')"><i class="ti ti-file-text" aria-hidden="true"></i> Papers <span class="sidebar-badge">5</span></div>
+          <div class="sidebar-item" onclick="setCategory(this,'web')"><i class="ti ti-world" aria-hidden="true"></i> Web <span class="sidebar-badge">2</span></div>
+          <div class="sidebar-item" onclick="setCategory(this,'notes')"><i class="ti ti-notes" aria-hidden="true"></i> Notes <span class="sidebar-badge">1</span></div>
+          <div class="sidebar-item" onclick="setCategory(this,'code')"><i class="ti ti-code" aria-hidden="true"></i> Code <span class="sidebar-badge">1</span></div>
+          <div class="sidebar-item" onclick="setCategory(this,'datasets')"><i class="ti ti-table" aria-hidden="true"></i> Datasets <span class="sidebar-badge">1</span></div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Access</div>
+          <div class="sidebar-item" onclick="setCategory(this,'oa')"><i class="ti ti-lock-open" aria-hidden="true"></i> Open Access <span class="sidebar-badge oa">5</span></div>
+          <div class="sidebar-item" onclick="setCategory(this,'licensed')"><i class="ti ti-lock" aria-hidden="true"></i> Licensed <span class="sidebar-badge licensed">3</span></div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Papers</div>
+          <div class="sidebar-item" onclick="openInTab('diamond-oa-framing','Diamond OA Fr...')"><i class="ti ti-file-description" aria-hidden="true"></i> Diamond OA Fr...</div>
+          <div class="sidebar-item" onclick="openInTab('peer-review-ec','Peer Review Ec...')"><i class="ti ti-file-description" aria-hidden="true"></i> Peer Review Ec...</div>
+        </div>
+      </div>
+
+      <div class="content-area">
+        <div class="tabs-bar" id="lumen-tabs">
+          <div class="tab active" data-tab="all-sources">
+            <i class="ti ti-stack" aria-hidden="true" style="font-size:12px"></i> All sources
+            <span class="tab-close">×</span>
+          </div>
+          <div class="tab tab-add"><i class="ti ti-plus" style="font-size:13px" aria-hidden="true"></i></div>
+        </div>
+
+        <div class="source-list" id="source-list">
+          <!-- All sources rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FILES VIEW ===== -->
+    <div class="files-view hidden" id="view-files">
+      <div class="file-tree">
+        <div class="tree-header">
+          Explorer
+          <div class="tree-header-actions">
+            <div class="tree-action" title="New file"><i class="ti ti-file-plus" aria-hidden="true"></i></div>
+            <div class="tree-action" title="New folder"><i class="ti ti-folder-plus" aria-hidden="true"></i></div>
+            <div class="tree-action" title="Refresh"><i class="ti ti-refresh" aria-hidden="true"></i></div>
+          </div>
+        </div>
+        <div id="file-tree-items">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+
+      <div class="file-content-area">
+        <div class="tabs-bar" id="files-tabs">
+          <div class="tab active" data-ftab="lumen-md">
+            <i class="ti ti-markdown" aria-hidden="true" style="font-size:12px; color:#534ab7"></i> LUMEN.md
+            <span class="tab-close">×</span>
+          </div>
+          <div class="tab" data-ftab="sources-md" onclick="setFileTab(this,'sources-md')">
+            <i class="ti ti-markdown" aria-hidden="true" style="font-size:12px; color:#534ab7"></i> SOURCES.md
+            <span class="tab-close">×</span>
+          </div>
+          <div class="tab" data-ftab="paper-tex" onclick="setFileTab(this,'paper-tex')">
+            <i class="ti ti-file-text" aria-hidden="true" style="font-size:12px; color:#185fa5"></i> paper.tex
+            <span class="tab-close">×</span>
+          </div>
+          <div class="tab tab-add"><i class="ti ti-plus" style="font-size:13px" aria-hidden="true"></i></div>
+        </div>
+        <div class="file-content-body" id="file-content-body">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="statusbar">
+    <span class="status-item"><i class="ti ti-database" aria-hidden="true"></i> 10 sources</span>
+    <span class="status-sep">·</span>
+    <span class="status-item"><i class="ti ti-lock-open" aria-hidden="true"></i> 5 open access</span>
+    <span class="status-sep">·</span>
+    <span class="status-item"><i class="ti ti-lock" aria-hidden="true"></i> 3 licensed</span>
+    <span class="status-right status-item"><i class="ti ti-circle-check" aria-hidden="true"></i> Local-first · Encrypted</span>
+  </div>
+</div>
+
+<script>
+const sources = [
+  { id:'1', type:'paper', title:'The oligopoly of academic publishers in the digital era', sub:'Larivière, V., Haustein, S., Mongeon, P. · 2015 · PLOS ONE', tags:['oligopoly','publishing','open-access'], license:'oa', dot:'green' },
+  { id:'2', type:'paper', title:'Quantifying the advantage of looking forward', sub:'Sinatra, R. et al. · 2016 · Science', tags:['impact','citations','h-index'], license:'restricted', dot:'amber' },
+  { id:'3', type:'web', title:'arXiv: Open access preprint server — Cornell University', sub:'Cornell University Library · 2024 · arXiv.org', tags:['repository','preprints','open-access'], license:'oa', dot:'green' },
+  { id:'4', type:'note', title:'Notes on Diamond OA models — peer review economics', sub:'M. Vargas · 2026 · Personal note', tags:['diamond-oa','peer-review'], license:'', dot:'amber' },
+  { id:'5', type:'paper', title:'Plan S: Making full and immediate Open Access a reality', sub:'cOAlition S · 2021 · cOAlition S', tags:['open-access','policy','mandate'], license:'oa', dot:'green' },
+  { id:'6', type:'paper', title:'Measuring the evolution of a scientific field from its literature', sub:'Radicchi, F., Fortunato, S. · 2012 · J. Informetrics', tags:['bibliometrics','citations','network'], license:'restricted', dot:'amber' },
+  { id:'7', type:'code', title:'citation_graph_analysis.py — network analysis script', sub:'M. Vargas · 2026 · Local file', tags:['python','network','analysis'], license:'', dot:'green' },
+  { id:'8', type:'web', title:'Zenodo: Open repository for research data and software', sub:'CERN · 2024 · zenodo.org', tags:['repository','datasets','open-access'], license:'oa', dot:'green' },
+  { id:'9', type:'paper', title:'Economic sustainability of Diamond OA journals', sub:'Chen, L. et al. · 2025 · arXiv', tags:['diamond-oa','economics'], license:'oa', dot:'green' },
+  { id:'10', type:'dataset', title:'latam_research_output_2020_2024.csv', sub:'M. Vargas · 2026 · Local file', tags:['latam','bibliometrics','data'], license:'', dot:'amber' },
+];
+
+const iconMap = {paper:'ti-file-text', web:'ti-world', note:'ti-notes', code:'ti-file-code', dataset:'ti-table'};
+const colorMap = {paper:'paper', web:'web', note:'note', code:'code', dataset:'dataset'};
+
+function renderSources(filter) {
+  const list = document.getElementById('source-list');
+  const filtered = filter === 'all' ? sources :
+    filter === 'oa' ? sources.filter(s => s.license === 'oa') :
+    filter === 'licensed' ? sources.filter(s => s.license === 'restricted') :
+    sources.filter(s => s.type === filter || (filter === 'papers' && s.type === 'paper') || (filter === 'web' && s.type === 'web') || (filter === 'notes' && s.type === 'note') || (filter === 'code' && s.type === 'code') || (filter === 'datasets' && s.type === 'dataset'));
+  list.innerHTML = filtered.map(s => `
+    <div class="source-item" onclick="openSource('${s.id}')">
+      <div class="source-icon ${colorMap[s.type]}"><i class="ti ${iconMap[s.type]}" aria-hidden="true"></i></div>
+      <div class="source-meta">
+        <div class="source-title">${s.title}</div>
+        <div class="source-sub">${s.sub}</div>
+        <div class="source-tags">
+          ${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+          ${s.license === 'oa' ? '<span class="tag oa">CC BY</span>' : ''}
+          ${s.license === 'restricted' ? '<span class="tag licensed">Licensed</span>' : ''}
+        </div>
+      </div>
+      <div class="source-dot dot-${s.dot}"></div>
+    </div>
+  `).join('');
+}
+
+let openTabs = [{id:'all-sources', label:'All sources', icon:'ti-stack'}];
+let activeTab = 'all-sources';
+let currentFilter = 'all';
+
+function setCategory(el, cat) {
+  document.querySelectorAll('#view-lumen .sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = cat;
+  renderSources(cat);
+}
+
+function openSource(id) {
+  const s = sources.find(x => x.id === id);
+  if (!s) return;
+  const tabId = 'src-' + id;
+  if (!openTabs.find(t => t.id === tabId)) {
+    openTabs.push({id: tabId, label: s.title.substring(0,22)+'...', icon: iconMap[s.type]});
+  }
+  activeTab = tabId;
+  renderLumenTabs();
+}
+
+function openInTab(tabId, label) {
+  if (!openTabs.find(t => t.id === tabId)) {
+    openTabs.push({id: tabId, label, icon:'ti-file-description'});
+  }
+  activeTab = tabId;
+  renderLumenTabs();
+}
+
+function renderLumenTabs() {
+  const bar = document.getElementById('lumen-tabs');
+  bar.innerHTML = openTabs.map(t => `
+    <div class="tab ${t.id === activeTab ? 'active' : ''}" onclick="activateTab('${t.id}')">
+      <i class="ti ${t.icon}" aria-hidden="true" style="font-size:12px"></i> ${t.label}
+      <span class="tab-close" onclick="event.stopPropagation(); closeTab('${t.id}')">×</span>
+    </div>
+  `).join('') + '<div class="tab tab-add"><i class="ti ti-plus" style="font-size:13px" aria-hidden="true"></i></div>';
+}
+
+function activateTab(id) { activeTab = id; renderLumenTabs(); }
+function closeTab(id) {
+  openTabs = openTabs.filter(t => t.id !== id);
+  if (activeTab === id) activeTab = openTabs.length ? openTabs[openTabs.length-1].id : '';
+  renderLumenTabs();
+}
+
+const fileContents = {
+  'lumen-md': [
+    ['hl-head','# LUMEN.md — Diamond OA Framing Paper'],['',''],
+    ['hl-key','## ESTADO'],
+    ['hl-val','- Estado: Borrador'],
+    ['hl-val','- Creado: 2026-04-03'],
+    ['hl-val','- Última actualización: 2026-05-18'],['',''],
+    ['hl-key','## LÍNEAS DE INVESTIGACIÓN'],
+    ['hl-val','- Economía política del acceso abierto'],
+    ['hl-val','- Modelos de sostenibilidad Diamond OA'],['',''],
+    ['hl-key','## HIPÓTESIS'],
+    ['hl-tag','- H1: Los modelos Diamond OA son financieramente sostenibles'],
+    ['hl-active','  estado: activa'],
+    ['hl-tag','- H2: APCs perpetúan la exclusión del Sur Global'],
+    ['hl-active','  estado: activa'],['',''],
+    ['hl-key','## FUENTES ACTIVAS'],
+    ['hl-ref','- Larivière et al. 2015  — relevancia: alta'],
+    ['hl-ref','- Plan S (cOAlition S)   — relevancia: alta'],
+    ['hl-ref','- Chen et al. 2025       — relevancia: media'],['',''],
+    ['hl-key','## ÍNDICE DEL PAPER'],
+    ['hl-val','- Introducción:  completada'],
+    ['hl-val','- Metodología:   en progreso'],
+    ['hl-val','- Resultados:    pendiente'],
+    ['hl-val','- Discusión:     pendiente'],['',''],
+    ['hl-key','## ALERTAS'],
+    ['hl-comment','- 3 papers semánticamente relacionados no vinculados'],
+    ['hl-comment','- Sección Resultados sin fuentes de respaldo'],
+  ],
+  'sources-md': [
+    ['hl-head','# SOURCES.md — Diamond OA Framing Paper'],['',''],
+    ['hl-key','## Larivière, V. et al. (2015)'],
+    ['hl-val','Título: The oligopoly of academic publishers...'],
+    ['hl-val','DOI: 10.1371/journal.pone.0127502'],
+    ['hl-val','Licencia: CC BY 4.0'],['',''],
+    ['hl-comment','> Argumento central: 5 editoriales controlan >50%'],
+    ['hl-comment','  de toda la producción revisada por pares.'],['',''],
+    ['hl-key','## cOAlition S (2021)'],
+    ['hl-val','Título: Plan S: Making full and immediate OA a reality'],
+    ['hl-val','URL: coalition-s.org'],
+    ['hl-val','Licencia: CC BY 4.0'],['',''],
+    ['hl-comment','> Anotación: Define los 10 principios del Plan S.'],
+    ['hl-comment','  Relevante para la sección de política internacional.'],['',''],
+    ['hl-key','## Chen, L. et al. (2025)'],
+    ['hl-val','Título: Economic sustainability of Diamond OA journals'],
+    ['hl-val','arXiv: 2503.04821'],
+    ['hl-val','Licencia: CC BY'],['',''],
+    ['hl-comment','> Propone modelo de consorcio para financiamiento.'],
+    ['hl-comment','  Valida H1 directamente.'],
+  ],
+  'paper-tex': [
+    ['hl-comment','% Diamond OA Framing — paper.tex'],
+    ['hl-comment','% M. Vargas · 2026 · LUMEN Research Assistant'],['',''],
+    ['hl-tag','\\documentclass[12pt]{article}'],
+    ['hl-tag','\\usepackage{hyperref, biblatex, csquotes}'],
+    ['hl-tag','\\addbibresource{references.bib}'],['',''],
+    ['hl-key','\\title{Diamond Open Access as Structural Reform:\\\\'],
+    ['hl-key','  Evidence from Consortium Funding Models}'],
+    ['hl-val','\\author{M. Vargas \\and A. Lechuga}'],
+    ['hl-val','\\date{\\today}'],['',''],
+    ['hl-tag','\\begin{document}'],
+    ['hl-tag','\\maketitle'],['',''],
+    ['hl-key','\\section{Introduction}'],['',''],
+    ['hl-val','The academic publishing landscape has been dominated'],
+    ['hl-val','by five commercial publishers for over two decades'],
+    ['hl-val','\\cite{lariviere2015}. Their combined market share'],
+    ['hl-val','exceeds 50\\% of all peer-reviewed output globally,'],
+    ['hl-val','with operating margins of 30--40\\%...'],['',''],
+    ['hl-key','\\section{Methodology}'],
+    ['hl-comment','% TODO: bibliometric analysis pipeline'],
+    ['hl-comment','% See citation_graph_analysis.py in library'],['',''],
+    ['hl-tag','\\printbibliography'],
+    ['hl-tag','\\end{document}'],
+  ],
+};
+
+const fileTree = [
+  {label:'LumenWorkspace', icon:'ti-folder-open', cls:'folder', tab:null},
+  {label:'library', icon:'ti-folder-open', cls:'folder indent1', tab:null},
+  {label:'papers/', icon:'ti-folder', cls:'folder indent2', tab:null},
+  {label:'lariviere_2015.pdf', icon:'ti-file-text', cls:'indent2', tab:'lumen-md'},
+  {label:'plan_s_2021.pdf', icon:'ti-file-text', cls:'indent2', tab:'lumen-md'},
+  {label:'web/', icon:'ti-folder', cls:'folder indent2', tab:null},
+  {label:'arxiv_overview.html', icon:'ti-file', cls:'indent2', tab:'sources-md'},
+  {label:'notes/', icon:'ti-folder', cls:'folder indent2', tab:null},
+  {label:'diamond_oa_notes.md', icon:'ti-markdown', cls:'indent2', tab:'sources-md'},
+  {label:'papers', icon:'ti-folder-open', cls:'folder indent1', tab:null},
+  {label:'diamond-oa-framing/', icon:'ti-folder-open', cls:'folder indent2', tab:null},
+  {label:'LUMEN.md', icon:'ti-markdown', cls:'indent2', tab:'lumen-md', active:true},
+  {label:'SOURCES.md', icon:'ti-markdown', cls:'indent2', tab:'sources-md'},
+  {label:'paper.tex', icon:'ti-file-text', cls:'indent2', tab:'paper-tex'},
+  {label:'PRIVATE/', icon:'ti-lock', cls:'folder indent2', tab:null},
+  {label:'peer-review-ec/', icon:'ti-folder', cls:'folder indent2', tab:null},
+  {label:'LUMEN.md', icon:'ti-markdown', cls:'indent2', tab:'lumen-md'},
+  {label:'paper.tex', icon:'ti-file-text', cls:'indent2', tab:'paper-tex'},
+];
+
+function renderFileTree() {
+  const container = document.getElementById('file-tree-items');
+  container.innerHTML = fileTree.map((f,i) => `
+    <div class="tree-item ${f.cls || ''} ${f.active ? 'active' : ''}" onclick="setFileTabById('${f.tab}', ${i})">
+      <i class="ti ${f.icon}" aria-hidden="true"></i>
+      <span>${f.label}</span>
+    </div>
+  `).join('');
+}
+
+let activeFileTab = 'lumen-md';
+
+function renderFileContent(tabId) {
+  const body = document.getElementById('file-content-body');
+  const lines = fileContents[tabId] || [];
+  body.innerHTML = lines.map((l,i) => `<div><span class="file-line-num">${i+1}</span><span class="${l[0]}">${l[1].replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span></div>`).join('');
+}
+
+function setFileTab(el, tabId) {
+  activeFileTab = tabId;
+  document.querySelectorAll('#files-tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderFileContent(tabId);
+}
+
+function setFileTabById(tabId, treeIdx) {
+  if (!tabId) return;
+  document.querySelectorAll('.tree-item').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.file-tree .tree-item')[treeIdx].classList.add('active');
+  activeFileTab = tabId;
+  document.querySelectorAll('#files-tabs .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.ftab === tabId);
+  });
+  renderFileContent(tabId);
+}
+
+let currentView = 'lumen';
+function switchView(v) {
+  currentView = v;
+  document.getElementById('view-lumen').classList.toggle('hidden', v !== 'lumen');
+  document.getElementById('view-files').classList.toggle('hidden', v !== 'files');
+  document.getElementById('tog-lumen').classList.toggle('active', v === 'lumen');
+  document.getElementById('tog-files').classList.toggle('active', v === 'files');
+}
+
+renderSources('all');
+renderFileTree();
+renderFileContent('lumen-md');
+</script>

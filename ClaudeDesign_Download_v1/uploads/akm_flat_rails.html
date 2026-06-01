@@ -1,0 +1,629 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.app {
+  display: flex; flex-direction: column;
+  height: 720px;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+.topbar {
+  height: 44px; display: flex; align-items: center;
+  padding: 0 20px; gap: 16px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  background: var(--color-background-secondary);
+  flex-shrink: 0;
+}
+.topbar-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); flex:1; }
+.stat-group { display: flex; gap: 20px; }
+.stat { text-align: center; }
+.stat-num { font-size: 18px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+.stat-label { font-size: 10px; color: var(--color-text-tertiary); margin-top: 1px; }
+.topbar-sub { font-size: 11px; color: var(--color-text-tertiary); }
+.body { display: flex; flex: 1; overflow: hidden; }
+
+.left-panel {
+  width: 248px; flex-shrink: 0;
+  border-right: 0.5px solid var(--color-border-tertiary);
+  display: flex; flex-direction: column;
+  background: var(--color-background-secondary);
+}
+.panel-header {
+  padding: 12px 16px 8px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-title { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+.add-btn {
+  width: 22px; height: 22px; border-radius: 6px;
+  border: 0.5px solid var(--color-border-secondary);
+  background: var(--color-background-primary);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--color-text-secondary); font-size: 14px;
+}
+.add-btn:hover { background: var(--color-background-tertiary); }
+.line-card {
+  margin: 3px 8px;
+  padding: 10px 12px;
+  border-radius: var(--border-radius-md);
+  border: 0.5px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: transparent;
+}
+.line-card:hover { background: var(--color-background-primary); }
+.line-card.active { background: var(--color-background-primary); border-color: var(--color-border-secondary); }
+.line-card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.status-pill { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 10px; flex-shrink: 0; }
+.pill-active { background: #eaf3de; color: #3b6d11; }
+.pill-suspended { background: #f1efe8; color: #5f5e5a; }
+.pill-date { font-size: 10px; color: var(--color-text-tertiary); margin-left: auto; }
+.line-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); line-height: 1.35; margin-bottom: 6px; }
+.timeline-mini { height: 32px; position: relative; }
+.timeline-mini svg { overflow: visible; }
+.line-meta { display: flex; gap: 10px; margin-top: 4px; }
+.line-meta-item { font-size: 10px; color: var(--color-text-tertiary); display: flex; align-items: center; gap: 3px; }
+
+.center-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+.timeline-header {
+  padding: 12px 20px 10px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.line-question { font-size: 13px; font-weight: 500; color: var(--color-text-primary); line-height: 1.4; flex: 1; }
+
+.right-toggle-btn {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--color-text-tertiary);
+  cursor: pointer; padding: 3px 8px; border-radius: var(--border-radius-md);
+  border: 0.5px solid var(--color-border-tertiary);
+  background: var(--color-background-secondary);
+  white-space: nowrap; flex-shrink: 0;
+  transition: all 0.15s;
+}
+.right-toggle-btn:hover { color: var(--color-text-secondary); background: var(--color-background-tertiary); }
+.right-toggle-btn.active { background: var(--color-background-primary); border-color: var(--color-border-secondary); color: var(--color-text-secondary); }
+
+.timeline-zone {
+  padding: 16px 20px 12px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  background: var(--color-background-secondary);
+  flex-shrink: 0;
+}
+.timeline-label {
+  font-size: 10px; font-weight: 500; color: var(--color-text-tertiary);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.timeline-hint { font-size: 10px; color: var(--color-text-tertiary); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.timeline-canvas-wrap { position: relative; }
+#main-timeline { display: block; width: 100%; }
+
+.tooltip-box {
+  position: absolute;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 8px 10px;
+  font-size: 11px;
+  color: var(--color-text-primary);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+  min-width: 170px; max-width: 240px;
+  z-index: 10;
+}
+.tooltip-box.visible { opacity: 1; }
+.tt-hn { font-weight: 500; margin-bottom: 2px; font-size: 12px; }
+.tt-status { font-size: 10px; margin-bottom: 4px; }
+.tt-text { font-size: 11px; color: var(--color-text-secondary); line-height: 1.4; }
+
+.legend {
+  display: flex; gap: 14px; padding: 7px 20px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  background: var(--color-background-secondary);
+  flex-shrink: 0;
+}
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.legend-rail { width: 16px; height: 2px; border-radius: 1px; flex-shrink: 0; }
+
+.hypotheses-list {
+  flex: 1; overflow-y: auto; padding: 12px 16px;
+  scrollbar-width: thin;
+}
+.hyp-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 11px 14px; margin-bottom: 8px;
+  cursor: pointer; transition: border-color 0.15s;
+}
+.hyp-card:hover { border-color: var(--color-border-secondary); }
+.hyp-card.selected { border-color: var(--color-border-primary); }
+.hyp-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.hyp-id {
+  width: 26px; height: 18px; border-radius: 4px;
+  background: var(--color-background-tertiary);
+  font-size: 10px; font-weight: 500; color: var(--color-text-secondary);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.hyp-branch-tag { font-size: 10px; color: var(--color-text-tertiary); display:flex; align-items:center; gap:3px; }
+.hyp-status { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 10px; }
+.s-active { background: #eaf3de; color: #3b6d11; }
+.s-review { background: #e6f1fb; color: #185fa5; }
+.s-suspended { background: #f1efe8; color: #5f5e5a; }
+.s-refuted { background: #fcebeb; color: #a32d2d; }
+.hyp-text { font-size: 12px; color: var(--color-text-primary); line-height: 1.5; }
+.hyp-change { display: none; flex-wrap: wrap; gap: 5px; margin-top: 8px; align-items: center; }
+.hyp-card.selected .hyp-change { display: flex; }
+.change-label { font-size: 10px; color: var(--color-text-tertiary); }
+.change-btn {
+  font-size: 10px; padding: 3px 8px; border-radius: 5px;
+  border: 0.5px solid var(--color-border-secondary);
+  background: var(--color-background-secondary);
+  cursor: pointer; color: var(--color-text-secondary); transition: all 0.12s;
+}
+.change-btn:hover { background: var(--color-background-tertiary); }
+.change-btn.chosen.c-active { background: #eaf3de; color: #3b6d11; border-color: #c0dd97; font-weight:500; }
+.change-btn.chosen.c-review { background: #e6f1fb; color: #185fa5; border-color: #b5d4f4; font-weight:500; }
+.change-btn.chosen.c-suspended { background: #f1efe8; color: #5f5e5a; border-color: #d3d1c7; font-weight:500; }
+.change-btn.chosen.c-refuted { background: #fcebeb; color: #a32d2d; border-color: #f7c1c1; font-weight:500; }
+.new-hyp-btn {
+  width: 100%; padding: 7px; border-radius: var(--border-radius-md);
+  border: 0.5px dashed var(--color-border-secondary);
+  background: transparent; cursor: pointer;
+  font-size: 11px; color: var(--color-text-tertiary);
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  transition: all 0.15s;
+}
+.new-hyp-btn:hover { background: var(--color-background-primary); color: var(--color-text-secondary); }
+
+.right-panel {
+  width: 192px; flex-shrink: 0;
+  border-left: 0.5px solid var(--color-border-tertiary);
+  display: flex; flex-direction: column;
+  background: var(--color-background-secondary);
+  overflow: hidden;
+  transition: width 0.2s ease;
+}
+.right-panel.collapsed { width: 0; border-left: none; }
+.right-panel-inner { padding: 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-width: 192px; }
+.rp-label { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 7px; }
+.rp-item { font-size: 12px; color: var(--color-text-secondary); padding: 3px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.rp-item:last-child { border-bottom: none; }
+.rp-row { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.rp-row:last-child { border-bottom: none; }
+.rp-count { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+.rp-dot { width: 7px; height: 7px; border-radius: 50%; }
+.rp-why { font-size: 11px; color: var(--color-text-secondary); line-height: 1.5; padding: 6px 8px; background: var(--color-background-primary); border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); }
+.rp-meta { font-size: 11px; color: var(--color-text-secondary); }
+</style>
+
+<h2 class="sr-only">Academic Knowledge Manager — flat research line rails with branching hypotheses</h2>
+
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Academic Knowledge Manager</div>
+      <div class="topbar-sub">Research lines · Active hypotheses · Negative knowledge</div>
+    </div>
+    <div class="stat-group">
+      <div class="stat"><div class="stat-num" id="s-lines">2</div><div class="stat-label">Active lines</div></div>
+      <div class="stat"><div class="stat-num" id="s-hyp">3</div><div class="stat-label">Active hypotheses</div></div>
+      <div class="stat"><div class="stat-num" id="s-ref">1</div><div class="stat-label">Refuted</div></div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="left-panel">
+      <div class="panel-header">
+        <span class="panel-title">Research Lines</span>
+        <div class="add-btn" onclick="addLine()" title="New line"><i class="ti ti-plus" aria-hidden="true"></i></div>
+      </div>
+      <div id="lines-list"></div>
+    </div>
+
+    <div class="center-panel">
+      <div class="timeline-header">
+        <div class="line-question" id="center-name"></div>
+        <div class="right-toggle-btn" id="rp-toggle-btn" onclick="toggleRightPanel()" title="Toggle papers panel">
+          <i class="ti ti-layout-sidebar-right" aria-hidden="true" style="font-size:14px"></i>
+          <span id="rp-toggle-label">Papers</span>
+        </div>
+      </div>
+
+      <div class="timeline-zone">
+        <div class="timeline-label">
+          <span>Hypothesis timeline</span>
+          <span class="timeline-hint">hover · click to select</span>
+        </div>
+        <div class="timeline-canvas-wrap">
+          <canvas id="main-timeline"></canvas>
+          <div class="tooltip-box" id="tooltip">
+            <div class="tt-hn" id="tt-hn"></div>
+            <div class="tt-status" id="tt-status"></div>
+            <div class="tt-text" id="tt-text"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#639922"></div> Active</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#378add"></div> In review</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#888780"></div> Suspended</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e24b4a"></div> Refuted</div>
+        <div style="margin-left:auto" class="legend-item">
+          <svg width="28" height="10" style="overflow:visible;flex-shrink:0">
+            <line x1="0" y1="5" x2="10" y2="5" stroke="#b4b2a9" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <line x1="10" y1="5" x2="28" y2="5" stroke="#b4b2a9" stroke-width="1.5"/>
+          </svg>
+          Branch rail
+        </div>
+      </div>
+
+      <div class="hypotheses-list" id="hyp-list"></div>
+    </div>
+
+    <div class="right-panel" id="right-panel">
+      <div class="right-panel-inner">
+        <div>
+          <div class="rp-label">Papers in this line</div>
+          <div id="rp-papers"></div>
+        </div>
+        <div>
+          <div class="rp-label">Hypothesis summary</div>
+          <div id="rp-summary"></div>
+        </div>
+        <div>
+          <div class="rp-label">Why refuted matters</div>
+          <div class="rp-why">Negative knowledge is registered here. Refuted hypotheses prevent redundant exploration in future papers.</div>
+        </div>
+        <div>
+          <div class="rp-label">Created</div>
+          <div class="rp-meta" id="rp-created"></div>
+          <div class="rp-label" style="margin-top:10px">Last updated</div>
+          <div class="rp-meta" id="rp-updated"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SC = { active:'#639922', review:'#378add', suspended:'#888780', refuted:'#e24b4a' };
+const SL = { active:'Active', review:'In review', suspended:'Suspended', refuted:'Refuted' };
+const SCSS = { active:'s-active', review:'s-review', suspended:'s-suspended', refuted:'s-refuted' };
+const CCSS = { active:'c-active', review:'c-review', suspended:'c-suspended', refuted:'c-refuted' };
+
+const lines = [
+  {
+    id:'l1', status:'active', updated:'2026-04-18', created:'2024-08-12',
+    title:'Can Diamond OA models eliminate APC dependency while preserving quality signals in peer review?',
+    papers:['Diamond OA Framework','Peer Review Economics'],
+    hypotheses:[
+      { id:'H1', status:'active',   t:0.10, rail:0,
+        text:'Diamond OA reduces systemic dependency on APC payments when institutional consortia provide baseline funding equivalent to ≥60% of editorial operating costs.' },
+      { id:'H2', status:'review',   t:0.30, rail:0,
+        text:'Institutional consortia in Latin America can fully replace individual subscription agreements with pooled Diamond OA funding without net budget increase.' },
+      { id:'H3', status:'active',   t:0.55, rail:1, branchFrom:0.10,
+        text:'Researcher identity platforms can decouple prestige signaling from commercial publisher infrastructure within a 10-year adoption horizon given sufficient institutional backing.' },
+      { id:'H4', status:'refuted',  t:0.72, rail:0,
+        text:'Diamond OA journals can sustain quality peer review using volunteer reviewer pools without structured incentives.' },
+      { id:'H5', status:'suspended',t:0.88, rail:1, branchFrom:0.30,
+        text:'APC waivers for Global South researchers effectively offset access inequity introduced by Gold OA mandates.' },
+    ]
+  },
+  {
+    id:'l2', status:'active', updated:'2026-04-10', created:'2024-11-01',
+    title:'How can verified contributor identity decouple researcher reputation from journal prestige?',
+    papers:['ORCID Identity Paper'],
+    hypotheses:[
+      { id:'H1', status:'active',  t:0.18, rail:0, text:'ORCID-verified CRediT declarations create a researcher identity layer independent of journal prestige signals.' },
+      { id:'H2', status:'review',  t:0.52, rail:1, branchFrom:0.18, text:'Granular contribution tracking disadvantages senior researchers who benefit from nominal co-authorship norms.' },
+      { id:'H3', status:'active',  t:0.78, rail:0, text:'A community-validated h-index alternative built on CRediT data achieves correlation >0.7 with peer evaluation within 5 years of adoption.' },
+    ]
+  },
+  {
+    id:'l3', status:'suspended', updated:'2025-11-14', created:'2025-03-05',
+    title:'Do preprint citation rates post-2020 reflect a permanent structural shift in scholarly communication?',
+    papers:[],
+    hypotheses:[
+      { id:'H1', status:'suspended', t:0.35, rail:0, text:'Preprint citation rates post-2020 reflect a permanent norm shift in scholarly communication rather than a COVID-specific artifact.' },
+    ]
+  }
+];
+
+let activeLine = lines[0];
+let selectedHyp = null;
+let rpVisible = true;
+
+function getStats() {
+  let al=0, ah=0, ref=0;
+  lines.forEach(l => {
+    if(l.status==='active') al++;
+    l.hypotheses.forEach(h => { if(h.status==='active') ah++; if(h.status==='refuted') ref++; });
+  });
+  return {al,ah,ref};
+}
+function renderStats() {
+  const s = getStats();
+  document.getElementById('s-lines').textContent = s.al;
+  document.getElementById('s-hyp').textContent = s.ah;
+  document.getElementById('s-ref').textContent = s.ref;
+}
+
+function toggleRightPanel() {
+  rpVisible = !rpVisible;
+  const rp = document.getElementById('right-panel');
+  const btn = document.getElementById('rp-toggle-btn');
+  rp.classList.toggle('collapsed', !rpVisible);
+  btn.classList.toggle('active', rpVisible);
+  document.getElementById('rp-toggle-label').textContent = rpVisible ? 'Papers' : 'Papers';
+  setTimeout(drawMainTimeline, 220);
+}
+
+function miniSVG(line) {
+  const W=200, H=32, mainY=16, PAD=8;
+  const rails = [...new Set(line.hypotheses.map(h=>h.rail))].sort();
+  const railCount = Math.max(...rails)+1;
+  const railSpacing = railCount > 1 ? 12 : 0;
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const trackCol = isDark ? '#5f5e5a' : '#d3d1c7';
+  const branchCol = isDark ? '#444441' : '#e0ded8';
+
+  function xOf(t) { return PAD + t*(W-PAD*2); }
+  function yOf(r) { return mainY - r*railSpacing; }
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="overflow:visible">`;
+
+  const mainHyps = line.hypotheses.filter(h=>h.rail===0);
+  svg += `<line x1="0" y1="${mainY}" x2="${W}" y2="${mainY}" stroke="${trackCol}" stroke-width="1.2"/>`;
+
+  for(let r=1; r<railCount; r++){
+    const ry = yOf(r);
+    const rHyps = line.hypotheses.filter(h=>h.rail===r);
+    if(!rHyps.length) continue;
+    const bx = xOf(rHyps[0].branchFrom || 0);
+    const startX = bx + 18;
+    svg += `<path d="M${bx},${mainY} C${bx+10},${mainY} ${startX},${ry+4} ${startX},${ry}" fill="none" stroke="${branchCol}" stroke-width="1" stroke-dasharray="3,3"/>`;
+    svg += `<line x1="${startX}" y1="${ry}" x2="${W}" y2="${ry}" stroke="${branchCol}" stroke-width="1"/>`;
+  }
+
+  line.hypotheses.forEach(h => {
+    const x = xOf(h.t);
+    const y = yOf(h.rail);
+    svg += `<circle cx="${x}" cy="${y}" r="3.5" fill="${SC[h.status]}"/>`;
+  });
+
+  svg += '</svg>';
+  return svg;
+}
+
+function renderLines() {
+  const container = document.getElementById('lines-list');
+  container.innerHTML = lines.map(l => {
+    const isAct = l.status==='active';
+    return `<div class="line-card ${l.id===activeLine.id?'active':''}" onclick="selectLine('${l.id}')">
+      <div class="line-card-top">
+        <span class="status-pill ${isAct?'pill-active':'pill-suspended'}">${isAct?'Active':'Suspended'}</span>
+        <span class="pill-date">${l.updated}</span>
+      </div>
+      <div class="line-title">${l.title}</div>
+      <div class="timeline-mini">${miniSVG(l)}</div>
+      <div class="line-meta">
+        <span class="line-meta-item"><i class="ti ti-circle-dot" aria-hidden="true" style="font-size:11px"></i> ${l.hypotheses.length} hyp.</span>
+        <span class="line-meta-item"><i class="ti ti-file-text" aria-hidden="true" style="font-size:11px"></i> ${l.papers.length} papers</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function drawMainTimeline() {
+  const canvas = document.getElementById('main-timeline');
+  const wrap = canvas.parentElement;
+  const W = wrap.offsetWidth || 420;
+  const hyps = activeLine.hypotheses;
+  const rails = [...new Set(hyps.map(h=>h.rail))].sort();
+  const railCount = Math.max(...rails, 0)+1;
+  const RAIL_SPACING = 28;
+  const PAD = 28;
+  const BOTTOM_MARGIN = 14;
+  const TOP_MARGIN = 22;
+  const H = TOP_MARGIN + (railCount-1)*RAIL_SPACING + BOTTOM_MARGIN;
+
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const trackCol = isDark ? '#5f5e5a' : '#c8c6be';
+  const branchCol = isDark ? '#555450' : '#d8d6d0';
+  const labelCol = isDark ? '#888780' : '#b4b2a9';
+
+  function xOf(t) { return PAD + t*(W-PAD*2); }
+  function yOf(r) { return TOP_MARGIN + r*RAIL_SPACING; }
+
+  ctx.strokeStyle = trackCol;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(0, yOf(0));
+  ctx.lineTo(W, yOf(0));
+  ctx.stroke();
+
+  for(let r=1; r<railCount; r++){
+    const rHyps = hyps.filter(h=>h.rail===r);
+    if(!rHyps.length) continue;
+    const ry = yOf(r);
+    const branchOriginT = rHyps[0].branchFrom !== undefined ? rHyps[0].branchFrom : 0;
+    const bx = xOf(branchOriginT);
+    const joinX = bx + 32;
+
+    ctx.strokeStyle = branchCol;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath();
+    ctx.moveTo(bx, yOf(0));
+    ctx.bezierCurveTo(bx+6, yOf(0)+8, joinX-6, ry-8, joinX, ry);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = branchCol;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(joinX, ry);
+    ctx.lineTo(W, ry);
+    ctx.stroke();
+
+    ctx.fillStyle = labelCol;
+    ctx.font = '9px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('branch', joinX+4, ry-5);
+  }
+
+  const hitTargets = [];
+
+  hyps.forEach(h => {
+    const x = xOf(h.t);
+    const y = yOf(h.rail);
+    const isSel = selectedHyp && selectedHyp.id === h.id && selectedHyp.rail === h.rail;
+    const r = isSel ? 7 : 5.5;
+
+    ctx.fillStyle = SC[h.status];
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.strokeStyle = isDark ? '#1e1e1c' : '#ffffff';
+    ctx.lineWidth = isSel ? 2.5 : 2;
+    ctx.setLineDash([]);
+    ctx.stroke();
+
+    ctx.fillStyle = isDark ? '#ffffff' : '#000000';
+    ctx.font = `500 8px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(h.id, x, y+3);
+
+    ctx.fillStyle = labelCol;
+    ctx.font = '9px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(h.id, x, y - r - 4);
+
+    hitTargets.push({h, x, y});
+  });
+
+  canvas.onmousemove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const mx = (e.clientX - rect.left) * scaleX;
+    const my = (e.clientY - rect.top) * scaleY;
+    let found = null;
+    hitTargets.forEach(({h,x,y}) => { if(Math.sqrt((mx-x)**2+(my-y)**2)<14) found=h; });
+    const tooltip = document.getElementById('tooltip');
+    if(found) {
+      document.getElementById('tt-hn').textContent = found.id + (found.rail>0?' (branch)':'');
+      document.getElementById('tt-status').innerHTML = `<span style="color:${SC[found.status]};font-weight:500">${SL[found.status]}</span>`;
+      document.getElementById('tt-text').textContent = found.text.substring(0,110)+'…';
+      const tipX = Math.min((e.clientX-canvas.getBoundingClientRect().left)+10, rect.width-250);
+      tooltip.style.left = tipX+'px';
+      tooltip.style.top = Math.max(0,(e.clientY-canvas.getBoundingClientRect().top)-80)+'px';
+      tooltip.classList.add('visible');
+      canvas.style.cursor='pointer';
+    } else {
+      tooltip.classList.remove('visible');
+      canvas.style.cursor='default';
+    }
+  };
+  canvas.onmouseleave = () => document.getElementById('tooltip').classList.remove('visible');
+  canvas.onclick = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const mx = (e.clientX - rect.left)*scaleX;
+    const my = (e.clientY - rect.top)*scaleY;
+    hitTargets.forEach(({h,x,y}) => { if(Math.sqrt((mx-x)**2+(my-y)**2)<14) selectHyp(h); });
+  };
+}
+
+function renderHypList() {
+  const hyps = activeLine.hypotheses;
+  document.getElementById('hyp-list').innerHTML = hyps.map(h => {
+    const isSel = selectedHyp && selectedHyp.id===h.id && selectedHyp.rail===h.rail;
+    return `<div class="hyp-card${isSel?' selected':''}" onclick="selectHyp(${JSON.stringify(h).replace(/"/g,'&quot;')})">
+      <div class="hyp-top">
+        <div class="hyp-id">${h.id}</div>
+        <span class="hyp-status ${SCSS[h.status]}">${SL[h.status]}</span>
+        ${h.rail>0?`<span class="hyp-branch-tag"><i class="ti ti-git-branch" aria-hidden="true" style="font-size:11px"></i> branch</span>`:''}
+      </div>
+      <div class="hyp-text">${h.text}</div>
+      <div class="hyp-change">
+        <span class="change-label">Change state:</span>
+        ${['active','review','suspended','refuted'].map(s=>`<button class="change-btn${s===h.status?' chosen '+CCSS[s]:''}" onclick="event.stopPropagation();changeStatus(${h.rail},'${h.id}','${s}')">${SL[s]}</button>`).join('')}
+      </div>
+    </div>`;
+  }).join('')+`<button class="new-hyp-btn" onclick="addHyp()"><i class="ti ti-plus" aria-hidden="true" style="font-size:13px"></i> New hypothesis</button>`;
+}
+
+function renderRightPanel() {
+  const l = activeLine;
+  document.getElementById('rp-papers').innerHTML = l.papers.length
+    ? l.papers.map(p=>`<div class="rp-item">${p}</div>`).join('')
+    : '<div style="font-size:11px;color:var(--color-text-tertiary)">No papers linked yet</div>';
+  const counts={active:0,review:0,suspended:0,refuted:0};
+  l.hypotheses.forEach(h=>counts[h.status]++);
+  document.getElementById('rp-summary').innerHTML = Object.entries(counts)
+    .filter(([,v])=>v>0)
+    .map(([s,v])=>`<div class="rp-row">
+      <span style="display:flex;align-items:center;gap:5px"><div class="rp-dot" style="background:${SC[s]}"></div><span style="font-size:12px;color:var(--color-text-secondary)">${SL[s]}</span></span>
+      <span class="rp-count">${v}</span>
+    </div>`).join('');
+  document.getElementById('rp-created').textContent = l.created;
+  document.getElementById('rp-updated').textContent = l.updated;
+}
+
+function selectLine(id) {
+  activeLine = lines.find(l=>l.id===id);
+  selectedHyp = null;
+  document.getElementById('center-name').textContent = activeLine.title;
+  renderLines(); renderHypList(); renderRightPanel();
+  drawMainTimeline();
+}
+
+function selectHyp(h) {
+  selectedHyp = (selectedHyp && selectedHyp.id===h.id && selectedHyp.rail===h.rail) ? null : h;
+  renderHypList(); drawMainTimeline();
+}
+
+function changeStatus(rail, hid, s) {
+  const h = activeLine.hypotheses.find(x=>x.id===hid && x.rail===rail);
+  if(h) { h.status=s; activeLine.updated=new Date().toISOString().split('T')[0]; }
+  renderStats(); renderLines(); renderHypList(); renderRightPanel(); drawMainTimeline();
+}
+
+function addHyp() {
+  const hyps = activeLine.hypotheses;
+  const n = hyps.length+1;
+  const lastT = hyps.length ? Math.max(...hyps.map(h=>h.t)) : 0;
+  hyps.push({ id:'H'+n, status:'review', t:Math.min(lastT+0.12,0.92), rail:0, text:'New hypothesis — expand to set state.' });
+  selectedHyp = hyps[hyps.length-1];
+  renderStats(); renderLines(); renderHypList(); renderRightPanel(); drawMainTimeline();
+}
+
+function addLine() {
+  sendPrompt('Quiero agregar una nueva línea de investigación al AKM. ¿Puedes ayudarme a formular la pregunta orientadora? ↗');
+}
+
+document.getElementById('center-name').textContent = activeLine.title;
+document.getElementById('rp-toggle-btn').classList.add('active');
+renderStats(); renderLines(); renderHypList(); renderRightPanel();
+setTimeout(drawMainTimeline, 60);
+window.addEventListener('resize', drawMainTimeline);
+</script>
